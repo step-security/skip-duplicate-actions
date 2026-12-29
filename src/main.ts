@@ -6,7 +6,7 @@ import {getOctokitOptions, GitHub} from '@actions/github/lib/utils'
 import {retry} from '@octokit/plugin-retry'
 import type {Endpoints} from '@octokit/types'
 import micromatch from 'micromatch'
-import yaml from 'js-yaml'
+import {load} from 'js-yaml'
 
 // Register 'retry' plugin with default values
 const Octokit = GitHub.plugin(retry)
@@ -768,7 +768,7 @@ function getPathsFilterInput(name: string): PathsFilter {
     return {}
   }
   try {
-    const input = yaml.load(rawInput)
+    const input = load(rawInput)
     // Assign default values to each entry
     const pathsFilter: PathsFilter = {}
     for (const [key, value] of Object.entries(
