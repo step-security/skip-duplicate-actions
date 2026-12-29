@@ -10,7 +10,7 @@
     "archived": false
   },
   "build": {
-    "package_manager": "npm@11.19.1",
+    "package_manager": "pnpm@9.15.0",
     "node_version": "24",
     "script": "all"
   }

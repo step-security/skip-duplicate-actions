@@ -67,6 +67,9 @@ for (const scenario of scenarios) {
     t.after(() => rm(directory, {recursive: true, force: true}))
     const outputFile = join(directory, 'output')
     await writeFile(outputFile, '')
+    // Stub event payload so the subscription check treats the repository as public and skips its network call.
+    const eventFile = join(directory, 'event.json')
+    await writeFile(eventFile, JSON.stringify({repository: {private: false}}))
 
     const workflowRun = (id, sha, tree, createdAt) => ({
       id,
@@ -136,6 +139,7 @@ for (const scenario of scenarios) {
         GITHUB_RUN_ID: '2',
         GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`,
         GITHUB_OUTPUT: outputFile,
+        GITHUB_EVENT_PATH: eventFile,
         INPUT_GITHUB_TOKEN: 'fixture-token',
         INPUT_PATHS: JSON.stringify(filter.paths),
         INPUT_PATHS_IGNORE: JSON.stringify(filter.paths_ignore),

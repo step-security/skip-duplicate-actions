@@ -668,14 +668,10 @@ async function exitSuccess(args: {
     )
   }
   summary.push('</table>')
-<<<<<<< 46560ceb70c3a7f60609d360dc97ba42322a6729
-  await core.summary.addRaw(summary.join('')).write()
-=======
   const skipSummary = core.getBooleanInput('skip_summary')
   if (!skipSummary) {
     await core.summary.addRaw(summary.join('')).write()
   }
->>>>>>> 3f68f0019f60ddb050182b092bfc5aab6b84b28e
 
   core.setOutput('should_skip', args.shouldSkip)
   core.setOutput('reason', args.reason)
