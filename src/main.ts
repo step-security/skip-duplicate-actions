@@ -273,6 +273,7 @@ class SkipDuplicateActions {
       const concurrentIsOlder = concurrentRuns.find(
         run =>
           run.treeHash === this.context.currentRun.treeHash &&
+          run.commitHash === this.context.currentRun.commitHash &&
           run.runNumber < this.context.currentRun.runNumber
       )
       if (concurrentIsOlder) {
@@ -316,8 +317,8 @@ class SkipDuplicateActions {
       iterSha = commit.parents?.length ? commit.parents[0]?.sha : null
       const changedFiles = commit.files
         ? commit.files
-            .map(file => file.filename)
-            .filter(file => typeof file === 'string')
+            .flatMap(file => [file.filename, file.previous_filename])
+            .filter((file): file is string => typeof file === 'string')
         : []
       allChangedFiles.push({
         sha: commit.sha,
@@ -433,12 +434,17 @@ class SkipDuplicateActions {
       return null
     }
     try {
-      return (
-        await this.context.octokit.rest.repos.getCommit({
-          ...this.context.repo,
-          ref: sha
-        })
-      ).data
+      const res = await this.context.octokit.rest.repos.getCommit({
+        ...this.context.repo,
+        ref: sha
+      })
+      if (res.headers.link?.includes('rel="next"')) {
+        core.warning(
+          `Commit ${sha} has too many changed files for path filtering`
+        )
+        return null
+      }
+      return res.data
     } catch (error) {
       if (error instanceof Error || typeof error === 'string') {
         core.warning(error)
@@ -662,7 +668,14 @@ async function exitSuccess(args: {
     )
   }
   summary.push('</table>')
+<<<<<<< 46560ceb70c3a7f60609d360dc97ba42322a6729
   await core.summary.addRaw(summary.join('')).write()
+=======
+  const skipSummary = core.getBooleanInput('skip_summary')
+  if (!skipSummary) {
+    await core.summary.addRaw(summary.join('')).write()
+  }
+>>>>>>> 3f68f0019f60ddb050182b092bfc5aab6b84b28e
 
   core.setOutput('should_skip', args.shouldSkip)
   core.setOutput('reason', args.reason)

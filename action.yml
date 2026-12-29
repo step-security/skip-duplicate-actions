@@ -1,4 +1,5 @@
 name: 'Skip Duplicate Actions'
+author: step-security
 description: 'Skip duplicate workflow runs. Skip or ignore specific paths. Cancel outdated workflow runs.'
 branding:
   icon: "shield"
